@@ -39,12 +39,48 @@ def openPrefWindow(window, existingGames, refreshGamesList):
             resetButton.connect("activated", lambda row, source=source: resetSourceList(source, existingGames))
             cleanupOptions.add(resetButton)
 
+    resetGamesList = prefBuilder.get_object("resetGamesList")
+    resetGamesList.connect("activated", lambda row: wipeCache())
+
     prefWindow.set_transient_for(window)
     prefWindow.present()
 
     def resetSourceList(source, existingGames):
-        for id, game in list(existingGames.items()):
-            if game.source == source or (source == "heroic" and game.source in ("heroic-gog", "heroic-epic", "heroic-amazon")):
-                del existingGames[id]
-        manager.save("games.json", existingGames.values())
-        refreshGamesList()
+        alert = Adw.AlertDialog.new(
+            "Are you sure?",
+            f"This will remove all {source.capitalize()} games and reset any {source.capitalize()} games marked as hidden."
+        )
+        alert.add_response("cancel", "Cancel")
+        alert.add_response("reset", f"Reset {source.capitalize()} Games")
+        alert.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
+        alert.set_default_response("cancel")
+        alert.set_close_response("cancel")
+
+        def onChoice(alert, result):
+            response = alert.choose_finish(result)
+            if response == "reset":
+                for id, game in list(existingGames.items()):
+                    if game.source == source or (source == "heroic" and game.source in ("heroic-gog", "heroic-epic", "heroic-amazon")):
+                        del existingGames[id]
+                manager.save("games.json", existingGames.values())
+                refreshGamesList()
+        alert.choose(prefWindow, None, onChoice)
+
+    def wipeCache():
+        alert = Adw.AlertDialog.new(
+            "Are you sure?",
+            "This will remove all games and reset anything marked as hidden."
+        )
+        alert.add_response("cancel", "Cancel")
+        alert.add_response("reset", "Reset Games")
+        alert.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
+        alert.set_default_response("cancel")
+        alert.set_close_response("cancel")
+
+        def onChoice(alert, result):
+            response = alert.choose_finish(result)
+            if response == "reset":
+                manager.save("games.json", [])
+                refreshGamesList()
+
+        alert.choose(prefWindow, None, onChoice)

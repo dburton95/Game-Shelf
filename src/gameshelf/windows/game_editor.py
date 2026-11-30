@@ -38,17 +38,17 @@ def openEditWindow(
     gameCover.set_filename(str(coverPath))
 
     coverButton = editBuilder.get_object("changeCover")
-    coverButton.connect("clicked", lambda button: changeCover(game, editWindow, gameCover, gameCards, existingGames))
+    coverButton.connect("activated", lambda button: changeCover(game, editWindow, gameCover, gameCards, existingGames))
 
     resetCoverButton = editBuilder.get_object("resetCover")
-    resetCoverButton.connect("clicked", lambda button: resetCover(game, gameCards, gameCover, existingGames))
+    resetCoverButton.connect("activated", lambda button: resetCover(game, gameCards, gameCover, existingGames))
 
     hideSwitch = editBuilder.get_object("hideSwitch")
     hideSwitch.connect("notify::active", lambda switch, pspec: onHideToggled(switch, switch.get_active(), game, gamesList, showGames, getFilteredGames, currentSource, existingGames))
     hideSwitch.set_active(game.hidden)
 
     searchSgdbButton = editBuilder.get_object("searchSgdb")
-    searchSgdbButton.connect("clicked", lambda button: searchSgdb(game, editWindow))
+    searchSgdbButton.connect("activated", lambda button: searchSgdb(game, editWindow))
 
     currentTitle = editBuilder.get_object("currentTitle")
     currentTitle.set_subtitle(game.title)

@@ -12,6 +12,7 @@ Adw.Window preferences {
        };
     }
     content: Adw.PreferencesPage {
+        title: _("Settings");
         Adw.PreferencesGroup {
             title: _("User Interface");
             Adw.ComboRow rowMax {
@@ -28,7 +29,7 @@ Adw.Window preferences {
       Adw.PreferencesGroup bigRedButton {
         title: _("Big Red Button");
         styles ["destructive-action"]
-        Adw.ButtonRow {
+        Adw.ButtonRow resetGamesList {
           styles ["destructive-action"]
           title: _("Reset Games List");
         }

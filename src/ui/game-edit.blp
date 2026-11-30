@@ -11,7 +11,11 @@ Adw.Window gameEdit {
       valign: start;
       orientation: horizontal;
       homogeneous: true;
-      Picture gameCover {}
+      Adw.Clamp{
+        orientation: vertical;
+        maximum-size: 500;
+        Picture gameCover {}
+      }
       Adw.Clamp{
         orientation: horizontal;
         maximum-size: 300;
@@ -26,33 +30,27 @@ Adw.Window gameEdit {
               title: _("Launch Command");
             }
           }
-          Box {
-            orientation: horizontal;
+          Adw.PreferencesGroup {
+            title: _("Settings");
+            Adw.SwitchRow hideSwitch {
+              title: _("Hidden");
+            }
+            Adw.ButtonRow changeCover {
+              title: _("Change Cover");
+            }
+            Adw.ButtonRow searchSgdb {
+              title: _("Search SteamGDB");
+            }
             Adw.PreferencesGroup {
-              title: _("Settings");
-              Adw.SwitchRow hideSwitch {
-                title: _("Hidden");
-              }
-              Adw.Clamp {
-                orientation: vertical;
-                maximum-size: 10;
-                Box {
-                  orientation: horizontal;
-                  vexpand: false;
-                  Button changeCover {
-                    label: _("Change Cover");
-                  }
-                  Button searchSgdb {
-                    label: _("Search SteamGDB");
-                  }
-                  Button resetCover {
-                    icon-name: "view-refresh-symbolic";
-                  }
-                }
+              title: _("Reset");
+              Adw.ButtonRow resetCover {
+                title: _("Reset Cover");
+                end-icon-name: "view-refresh-symbolic";
+                styles ["destructive-action"]
               }
             }
           }
-        }
+        } 
       }
     };
   };

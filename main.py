@@ -107,16 +107,15 @@ def on_game_clicked(flowbox, row):
 
 
 def getFilteredGames(source, list):
-    for entry in list:
-        if source == "hidden":
-            filtered = [game for game in existingById.values() if game.hidden]
-        elif source == "all":
-            filtered = [game for game in existingById.values() if not game.hidden]
-        elif source == "heroic":
-            filtered = [game for game in existingById.values() if game.source in ["heroic-gog", "heroic-epic", "heroic-amazon"] and not game.hidden]
-        else:
-            filtered = [game for game in existingById.values() if game.source == source and not game.hidden]
-        return filtered
+    if source == "hidden":
+        filtered = [game for game in existingById.values() if game.hidden]
+    elif source == "all":
+        filtered = [game for game in existingById.values() if not game.hidden]
+    elif source == "heroic":
+        filtered = [game for game in existingById.values() if game.source in ["heroic-gog", "heroic-epic", "heroic-amazon"] and not game.hidden]
+    else:
+        filtered = [game for game in existingById.values() if game.source == source and not game.hidden]
+    return filtered
 
 def on_source_clicked(sidebar, index):
     global currentSource
