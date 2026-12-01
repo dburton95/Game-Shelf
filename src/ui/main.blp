@@ -22,6 +22,12 @@ Adw.ApplicationWindow main {
                     title-widget: Label {
                     label: _("Runners");
                     };
+                    [end]
+                    MenuButton {
+                        icon-name: "open-menu-symbolic";
+                        menu-model: main_menu;
+                        primary: true;
+                    }
                 }
                 content: Adw.Sidebar sidebar {
                     Adw.SidebarSection sourceList {}
@@ -36,10 +42,12 @@ Adw.ApplicationWindow main {
                         label: _("Games");
                     };
                 [start]
-                MenuButton {
-                  icon-name: "open-menu-symbolic";
-                  menu-model: main_menu;
-                  primary: true;
+                Button addGame {
+                  icon-name: "list-add-symbolic";
+                  tooltip-text: _("Add Game");
+                  accessibility {
+                    label: _("Add Game");
+                  }
                 }
                 }
                 content: ScrolledWindow {                

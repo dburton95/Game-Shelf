@@ -2,7 +2,7 @@ using Gtk 4.0;
 using Adw 1;
 
 Adw.Window gameEdit {
-  default-height: 500;
+  default-height: 525;
   default-width: 750;
   content: Adw.ToolbarView {
     [top]
@@ -35,17 +35,19 @@ Adw.Window gameEdit {
             Adw.SwitchRow hideSwitch {
               title: _("Hidden");
             }
-            Adw.ButtonRow changeCover {
-              title: _("Change Cover");
+            Adw.ButtonRow resetCover {
+              title: _("Download Cover");
             }
             Adw.ButtonRow searchSgdb {
               title: _("Search SteamGDB");
             }
+            Adw.ButtonRow changeCover {
+              title: _("Upload Manual Cover");
+            }
             Adw.PreferencesGroup {
-              title: _("Reset");
-              Adw.ButtonRow resetCover {
-                title: _("Reset Cover");
-                end-icon-name: "view-refresh-symbolic";
+              title: _("Remove");
+              Adw.ButtonRow delGame {
+                title: _("Delete Game");
                 styles ["destructive-action"]
               }
             }

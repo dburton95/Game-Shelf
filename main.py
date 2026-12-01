@@ -12,6 +12,7 @@ from src.gameshelf.core.paths import uiPath
 from src.gameshelf.windows.game_editor import openEditWindow
 from concurrent.futures import ThreadPoolExecutor
 from src.gameshelf.windows.preferences import openPrefWindow
+from src.gameshelf.windows.game_wizard import openGameWizard
 
 
 builder = Gtk.Builder()
@@ -94,6 +95,10 @@ def on_activate(app):
     )
     app.add_action(prefs_action)
 
+    #Add Game Button
+    addGame = builder.get_object("addGame")
+    addGame.connect("clicked", on_addGame_clicked)
+
     window.present()
     scanExecutor.submit(buildGamesList, list(existingById.values()), refreshGamesList, lambda game: refreshSingleCover(game, gameCards))
 
@@ -124,6 +129,12 @@ def on_source_clicked(sidebar, index):
     gamesList.remove_all()
     showGames(filtered)
 
+def on_addGame_clicked(button):
+    openGameWizard(
+        window,
+        existingById,
+        refreshGamesList
+    )
 
 def on_edit_clicked(game):
     openEditWindow(
@@ -134,7 +145,8 @@ def on_edit_clicked(game):
         showGames,
         getFilteredGames,
         currentSource,
-        existingById
+        existingById,
+        refreshGamesList
     )
 
 def on_max_games_per_row_changed(settings, key):

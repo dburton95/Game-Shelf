@@ -1,0 +1,59 @@
+using Gtk 4.0;
+using Adw 1;
+
+Adw.Window gameWizard {
+    default-height: 500;
+    default-width: 750;
+    content: Adw.ToolbarView {
+      [top]
+      Adw.HeaderBar {
+        title-widget: Label {
+          label: _("Add Game");
+        };
+      }
+      content: Box {
+        valign: start;
+        orientation: horizontal;
+        homogeneous: true;
+        Adw.Clamp {
+          orientation: vertical;
+          maximum-size: 500;
+          Picture newGameCover {}
+        }
+        Adw.Clamp {
+          orientation: horizontal;
+          maximum-size: 300;
+          Box {
+            orientation: vertical;
+            Adw.PreferencesGroup {
+                title: _("About");
+              Adw.EntryRow title {
+                title: _("Title");
+              }
+              Adw.EntryRow command {
+                title: _("Launch Command");
+              }
+            }
+            Adw.PreferencesGroup {
+                title: _("Cover");
+              Adw.ButtonRow getCover {
+                title: _("Download Cover");
+              }
+              Adw.ButtonRow searchSgdb {
+                title: _("Search SGDB");
+              }
+              Adw.ButtonRow uploadCover {
+                title: _("Upload Manual Cover");
+              }
+            }
+            Adw.PreferencesGroup {
+              title: _("Save");
+              Adw.ButtonRow addGame {
+                title: _("Add Game");
+              }
+            }
+          }
+        }
+      };
+    };
+}

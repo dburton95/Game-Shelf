@@ -24,9 +24,9 @@ def openPrefWindow(window, existingGames, refreshGamesList):
     importerList = prefBuilder.get_object("importerList")
     cleanupOptions = prefBuilder.get_object("cleanupOptions")
     for source in sources:
-        if source in ("all", "hidden", "manual"):
+        if source in ("all", "hidden"):
             continue
-        else:
+        if source != "manual":
             #Importer toggles
             box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
             switch = Adw.SwitchRow(title=source.capitalize())
@@ -34,10 +34,10 @@ def openPrefWindow(window, existingGames, refreshGamesList):
             settings.bind(f"{source}-state", switch, "active", Gio.SettingsBindFlags.DEFAULT)
 
             #Reset buttons
-            resetButton = Adw.ButtonRow(title=f"Remove all {source.capitalize()} games")
-            resetButton.add_css_class("destructive-action")
-            resetButton.connect("activated", lambda row, source=source: resetSourceList(source, existingGames))
-            cleanupOptions.add(resetButton)
+        resetButton = Adw.ButtonRow(title=f"Remove all {source.capitalize()} games")
+        resetButton.add_css_class("destructive-action")
+        resetButton.connect("activated", lambda row, source=source: resetSourceList(source, existingGames))
+        cleanupOptions.add(resetButton)
 
     resetGamesList = prefBuilder.get_object("resetGamesList")
     resetGamesList.connect("activated", lambda row: wipeCache())
