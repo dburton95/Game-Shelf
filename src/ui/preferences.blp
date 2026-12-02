@@ -19,6 +19,10 @@ Adw.Window preferences {
                 title: _("Max Games Per Row");
                 model: Gtk.StringList {strings ["2", "3", "4", "5", "6", "7"]};
             }
+            Adw.PasswordEntryRow apiKey {
+              title: _("SteamGridDB API Key");
+              show-apply-button: true;
+            }
         }
       Adw.PreferencesGroup importerList {
         title: _("Importers");

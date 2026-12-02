@@ -42,6 +42,10 @@ def openPrefWindow(window, existingGames, refreshGamesList):
     resetGamesList = prefBuilder.get_object("resetGamesList")
     resetGamesList.connect("activated", lambda row: wipeCache())
 
+    apiKey = prefBuilder.get_object("apiKey")
+    apiKey.set_text(settings.get_string("steamgriddb-api-key"))
+    apiKey.connect("apply", lambda row: settings.set_string("steamgriddb-api-key", row.get_text()))
+
     prefWindow.set_transient_for(window)
     prefWindow.present()
 

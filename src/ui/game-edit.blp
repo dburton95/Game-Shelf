@@ -21,14 +21,8 @@ Adw.Window gameEdit {
         maximum-size: 300;
         Box allSettings {
           orientation: vertical;
-          Adw.PreferencesGroup {
+          Adw.PreferencesGroup aboutGroup {
             title: _("About");
-            Adw.ActionRow currentTitle {
-              title: _("Title");
-            }
-            Adw.ActionRow currentCommand {
-              title: _("Launch Command");
-            }
           }
           Adw.PreferencesGroup {
             title: _("Settings");

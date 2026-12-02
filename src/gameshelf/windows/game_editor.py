@@ -51,17 +51,36 @@ def openEditWindow(
     searchSgdbButton = editBuilder.get_object("searchSgdb")
     searchSgdbButton.connect("activated", lambda button: searchSgdb(game.title, editWindow))
 
-    currentTitle = editBuilder.get_object("currentTitle")
-    currentTitle.set_subtitle(game.title)
-
-    currentCommand = editBuilder.get_object("currentCommand")
-    currentCommand.set_subtitle(" ".join(game.command))
+    aboutGroup = editBuilder.get_object("aboutGroup")
+    if game.source == "manual":
+        currentTitle = Adw.EntryRow(title="Title", text=game.title, show_apply_button=True)
+        currentCommand = Adw.EntryRow(title="Launch Command", text=" ".join(game.command), show_apply_button=True)
+        aboutGroup.add(currentTitle)
+        aboutGroup.add(currentCommand)
+        currentTitle.connect("apply", lambda row: on_title_changed(row.get_text(), game, existingGames))
+        currentCommand.connect("apply", lambda row: on_command_changed(row.get_text(), game, existingGames))
+    else:
+        currentTitle = Adw.ActionRow(title="Title", subtitle=game.title)
+        currentCommand = Adw.ActionRow(title="Launch Command", subtitle=" ".join(game.command))
+        aboutGroup.add(currentTitle)
+        aboutGroup.add(currentCommand)
 
     delGame = editBuilder.get_object("delGame")
     delGame.connect("activated", lambda button: on_del_game(game, existingGames))
 
     editWindow.set_transient_for(window)
     editWindow.present()
+    editWindow.set_focus(None)
+
+    def on_title_changed(newTitle, game, existingGames):
+        game.title = newTitle
+        manager.save("games.json", existingGames.values())
+        refreshGamesList()
+
+    def on_command_changed(newCommand, game, existingGames):
+        game.command = newCommand
+        manager.save("games.json", existingGames.values())
+        refreshGamesList()
 
     def on_del_game(game, existingGames):
         alert = Adw.AlertDialog.new(

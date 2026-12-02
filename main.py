@@ -40,6 +40,7 @@ def showGames(list):
         gameCards[game.id] = entry
         gamesList.append(entry.widget)
         entry.widget.get_parent().set_valign(Gtk.Align.START)
+    gamesList.invalidate_filter()
 
 def buildSourceList():
     sourceList = builder.get_object("sourceList")
@@ -72,6 +73,10 @@ def on_activate(app):
     gamesList.set_max_children_per_line(maxPerRow)
     settings.connect("changed::max-games-per-row", on_max_games_per_row_changed)
     gamesList.connect("child-activated", on_game_clicked)
+    gamesList.set_filter_func(filter_game_card)
+
+    searchEntry = builder.get_object("searchEntry")
+    searchEntry.connect("search-changed", on_search_changed)
 
     filtered = getFilteredGames(currentSource, existingById.values())
     showGames(filtered)
@@ -103,7 +108,19 @@ def on_activate(app):
     scanExecutor.submit(buildGamesList, list(existingById.values()), refreshGamesList, lambda game: refreshSingleCover(game, gameCards))
 
 
-    
+
+currentSearchText = ""
+
+def on_search_changed(entry):
+    global currentSearchText
+    currentSearchText = entry.get_text().lower()
+    gamesList.invalidate_filter()
+    Gtk.Editable.get_delegate(entry).grab_focus_without_selecting()
+
+def filter_game_card(child):
+    game = child.get_child().entryRef.game
+    return currentSearchText in game.title.lower()
+
 
 def on_game_clicked(flowbox, row):
     entry = row.get_child().entryRef

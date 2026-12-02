@@ -30,6 +30,10 @@ Adw.ApplicationWindow main {
                     }
                 }
                 content: Adw.Sidebar sidebar {
+                    prefix: SearchEntry searchEntry {
+                        placeholder-text: _("Search");
+                        key-capture-widget: main;
+                    };
                     Adw.SidebarSection sourceList {}
                 };
             };
@@ -41,14 +45,14 @@ Adw.ApplicationWindow main {
                     title-widget: Label {
                         label: _("Games");
                     };
-                [start]
-                Button addGame {
-                  icon-name: "list-add-symbolic";
-                  tooltip-text: _("Add Game");
-                  accessibility {
-                    label: _("Add Game");
-                  }
-                }
+                    [start]
+                    Button addGame {
+                    icon-name: "list-add-symbolic";
+                    tooltip-text: _("Add Game");
+                    accessibility {
+                        label: _("Add Game");
+                    }
+                    }
                 }
                 content: ScrolledWindow {                
                     FlowBox gamesList {
