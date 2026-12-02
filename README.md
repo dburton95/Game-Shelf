@@ -5,9 +5,11 @@ source you actually use into one native GNOME shelf. Built as an actively mainta
 [Cartridges](https://github.com/kra-mo/cartridges), which is no longer
 maintained.
 
-> **Status: early development.** Core scanning, launching, and the main
-> window all work day-to-day; packaging, a preferences UI, and a few other
-> pieces listed in [Roadmap](#roadmap) aren't built yet. Expect rough edges.
+> **Status: early development.** Scanning, launching, adding/editing games,
+> and a preferences window all work day-to-day; packaging is the main piece
+> left (see [Roadmap](#roadmap)). Expect rough edges.
+
+![Game Shelf main window](data/screenshots/main.png)
 
 ## What it does
 
@@ -22,10 +24,27 @@ Sources currently supported:
 - **Heroic Games Launcher** (GOG, Epic, and Amazon/Nile storefronts, scanned
   and tracked separately)
 - **Native Linux apps** (`.desktop` entries, filtered to the Games category)
-- **Manual entries** (for anything with a launch command, added by hand)
+- **Manual entries** (added by hand via the Add Game dialog, or edited
+  in-place afterward)
 
 Each source is re-scanned on launch, so newly installed games show up without
-any manual step.
+any manual step. Every importer can be individually disabled from
+Preferences, and each source's games can be wiped and re-imported
+independently.
+
+Beyond the raw source list, the sidebar also has two filtered views:
+
+- **Favorites** — games you've starred, regardless of source
+- **Hidden** — games you've hidden from the main grid, regardless of source
+
+A persistent search field in the sidebar filters the grid by title as you
+type — it captures keystrokes anywhere in the window, so you don't need to
+click into it first.
+
+Per-game actions (via the edit screen, opened from a game's card) include:
+toggling Favorite/Hidden, changing or re-downloading cover art (including a
+direct SteamGridDB search), and deleting the game. Manually-added games can
+also have their title and launch command edited in place.
 
 ## Running it
 
@@ -35,8 +54,9 @@ straight from a clone.
 **System dependencies** (install via your distro's package manager):
 - Python 3
 - PyGObject, with GTK 4 and Libadwaita 1 bindings
-- `blueprint-compiler` (only needed if you edit the `.blp` UI source files —
-  see [UI files](#ui-files) below)
+- `blueprint-compiler` (required — the compiled `.ui` files aren't tracked
+  in git, so you need it to build them before the app will even start; see
+  [UI files](#ui-files) below)
 
 **Python dependencies:**
 ```sh
@@ -53,26 +73,31 @@ python main.py
 ### Cover art (optional)
 
 Cover art is fetched from SteamGridDB and needs a free API key from
-[steamgriddb.com](https://www.steamgriddb.com/). Game Shelf stores it in
-GSettings (a per-user setting, not a shared/hardcoded key), using the schema
-in `data/`:
+[steamgriddb.com](https://www.steamgriddb.com/). Enter it in
+**Preferences → User Interface → SteamGridDB API Key** once the app is
+running, or set it directly via GSettings using the schema in `data/`:
 
 ```sh
 GSETTINGS_SCHEMA_DIR=data gsettings set io.github.dburton95.Game-Shelf steamgriddb-api-key "YOUR_KEY_HERE"
 ```
 
 Without a key, games still appear and launch fine — they'll just show a
-placeholder cover.
+placeholder cover (or you can upload one manually per-game).
 
 ### UI files
 
 The interface is written in [Blueprint](https://jwestman.pages.gitlab.gnome.org/blueprint-compiler/)
-(`.blp` files under `src/ui/`), compiled to GTK's `.ui` XML format. If you
-change a `.blp` file, you need to recompile it before the change takes
-effect — the app loads the compiled `.ui`, never the `.blp` directly:
+(`.blp` files under `src/ui/`), compiled to GTK's `.ui` XML format. The app
+loads the compiled `.ui`, never the `.blp` directly — and those `.ui` files
+are gitignored (generated output, not source), so on a fresh clone none of
+them exist yet. Compile all four before the first run, and again any time
+you change a `.blp` file:
 
 ```sh
 blueprint-compiler compile src/ui/main.blp --output src/ui/main.ui
+blueprint-compiler compile src/ui/game-edit.blp --output src/ui/game-edit.ui
+blueprint-compiler compile src/ui/game-wizard.blp --output src/ui/game-wizard.ui
+blueprint-compiler compile src/ui/preferences.blp --output src/ui/preferences.ui
 ```
 
 ## Project layout
@@ -84,21 +109,22 @@ src/gameshelf/core/
   library.py                   # load/merge/save for games.json
   library_builder.py           # orchestrates all importers + cover fetching
   host.py                      # launches games (handles Flatpak sandboxing)
-  covers.py                    # SteamGridDB cover art fetching
-  game_edit.py                 # per-game edit window
+  covers.py                    # SteamGridDB cover art fetching/search
+  paths.py                     # shared filesystem paths
   importers/                   # one module per source (steam, lutris, ...)
+src/gameshelf/windows/
+  game_editor.py                # per-game edit window (hide/favorite/cover/delete)
+  game_wizard.py                 # Add Game dialog
+  preferences.py                 # preferences window
 src/ui/                        # Blueprint (.blp) UI source + compiled .ui
 data/                          # GSettings schema, cached cover art
 ```
 
 ## Roadmap
 
-- [ ] Meson build + Flatpak packaging (with per-importer sandbox permissions)
-- [ ] Preferences window (the SteamGridDB key currently requires the
-      `gsettings` CLI directly)
-- [ ] Add-game dialog for manual entries (the importer exists; no UI yet)
-- [ ] Favorite / hide / remove actions
-
+- [ ] Meson build + Flatpak packaging (app ID settled as
+      `io.github.dburton95.Game-Shelf`; manifest/desktop/metainfo files not
+      started yet)
 
 ## License
 
