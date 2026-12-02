@@ -39,9 +39,9 @@ def refreshCovers(onCoverUpdated, existingById):
         coverPath = Path(DATA_DIR / "covers" / f"{game.id}.png")
         if coverPath.exists():
             game.cover = str(coverPath)
-            manager.save("games.json", existingById.values())
             GLib.idle_add(onCoverUpdated, game)
             continue
         if downloadCover(game):
-            manager.save("games.json", existingById.values())
             GLib.idle_add(onCoverUpdated, game)
+
+    manager.save("games.json", existingById.values())

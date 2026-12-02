@@ -24,7 +24,7 @@ def openPrefWindow(window, existingGames, refreshGamesList):
     importerList = prefBuilder.get_object("importerList")
     cleanupOptions = prefBuilder.get_object("cleanupOptions")
     for source in sources:
-        if source in ("all", "hidden"):
+        if source in ("all", "hidden", "favorites"):
             continue
         if source != "manual":
             #Importer toggles

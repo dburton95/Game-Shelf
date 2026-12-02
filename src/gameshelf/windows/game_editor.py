@@ -2,7 +2,7 @@ import gi
 import string
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw
+from gi.repository import Gtk, Adw, GLib
 from pathlib import Path
 from src.gameshelf.core.paths import uiPath, placeholderPath, DATA_DIR
 from gameshelf.core.library import LibraryManager
@@ -45,7 +45,12 @@ def openEditWindow(
     resetCoverButton.connect("activated", lambda button: resetCover(game, gameCards, gameCover, existingGames, editWindow))
 
     hideSwitch = editBuilder.get_object("hideSwitch")
-    hideSwitch.connect("notify::active", lambda switch, pspec: onHideToggled(switch, switch.get_active(), game, gamesList, showGames, getFilteredGames, currentSource, existingGames))
+    favSwitch = editBuilder.get_object("favSwitch")
+
+    hideManagerId = hideSwitch.connect("notify::active", lambda switch, pspec: onHideToggled(switch, switch.get_active(), game, existingGames, refreshGamesList, favSwitch, favManagerId))
+    favManagerId = favSwitch.connect("notify::active", lambda switch, pspec: onFavToggled(switch, switch.get_active(), game, existingGames, refreshGamesList, hideSwitch, hideManagerId))
+    
+    favSwitch.set_active(game.favorite)
     hideSwitch.set_active(game.hidden)
 
     searchSgdbButton = editBuilder.get_object("searchSgdb")
@@ -136,25 +141,35 @@ def resetCover(game, gameCards, gameCoverWidget, existingGames,editWindow):
     manager.save("games.json", existingGames.values())
 
     
-def onHideToggled(
-        switch,
-        state,
-        game,
-        gamesList,
-        showGames,
-        getFilteredGames,
-        currentSource,
-        existingGames
-    ):
+def onHideToggled(switch, state, game, existingGames, refreshGamesList, favSwitch, favManagerId):
     if state:
         game.hidden = True
+        game.favorite = False
+        with favSwitch.handler_block(favManagerId):
+            favSwitch.set_active(game.favorite)
     else:
         game.hidden = False
-    
+
     manager.save("games.json", existingGames.values())
-    filtered = getFilteredGames(currentSource, gamesList)
-    gamesList.remove_all()
-    showGames(filtered)
+    GLib.idle_add(refreshGamesList)
 
+def onFavToggled(
+    switch,
+    state,
+    game,
+    existingGames,
+    refreshGamesList,
+    hideSwitch,
+    hideManagerId
+):
+    if state:
+        game.favorite = True
+        game.hidden = False
+        with hideSwitch.handler_block(hideManagerId):
+            hideSwitch.set_active(game.hidden)
+    else:
+        game.favorite = False
 
+    manager.save("games.json", existingGames.values())
+    GLib.idle_add(refreshGamesList)
 

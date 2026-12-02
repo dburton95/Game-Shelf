@@ -25,8 +25,15 @@ settings = Gio.Settings.new("io.github.dburton95.Game-Shelf")
 
 
 def refreshGamesList():
-    global existingById
-    existingById = manager.list_by_id(manager.load("games.json"))
+    freshGames = manager.list_by_id(manager.load("games.json"))
+    for id in list(existingById.keys()):
+        if id not in freshGames:
+            del existingById[id]
+    for id, freshGame in freshGames.items():
+        if id in existingById:
+            existingById[id].__dict__.update(freshGame.__dict__)
+        else:
+            existingById[id] = freshGame
     filtered = getFilteredGames(currentSource, existingById.values())
     gamesList.remove_all()
     showGames(filtered)
@@ -85,6 +92,7 @@ def on_activate(app):
 
     sidebar = builder.get_object("sidebar")
     sidebar.connect("activated", on_source_clicked)
+    sidebar.set_selected(1)
 
     rescan_action = Gio.SimpleAction.new("rescan", None)
     rescan_action.connect(
@@ -135,6 +143,8 @@ def getFilteredGames(source, list):
         filtered = [game for game in existingById.values() if not game.hidden]
     elif source == "heroic":
         filtered = [game for game in existingById.values() if game.source in ["heroic-gog", "heroic-epic", "heroic-amazon"] and not game.hidden]
+    elif source == "favorites":
+        filtered = [game for game in existingById.values() if game.favorite and not game.hidden]
     else:
         filtered = [game for game in existingById.values() if game.source == source and not game.hidden]
     return filtered

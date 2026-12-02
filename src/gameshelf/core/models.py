@@ -6,13 +6,14 @@ from gi.repository import Gtk, Pango, Adw
 from gameshelf.core.paths import placeholderPath
 
 class Game:
-    def __init__(self, id, title, command, source="manual", cover=None, hidden=False):
+    def __init__(self, id, title, command, source="manual", cover=None, hidden=False, favorite=False):
         self.id = id
         self.title = title
         self.command = command
         self.source = source
         self.cover = cover
         self.hidden = hidden
+        self.favorite = favorite
 
     def to_dict(self):
         return {
@@ -22,11 +23,12 @@ class Game:
             "source": self.source,
             "cover": self.cover,
             "hidden": self.hidden,
+            "favorite": self.favorite
         }
 
     @classmethod
     def from_dict(cls, data):
-        return cls(data["id"], data["title"], data["command"], source=data["source"], cover=data["cover"], hidden=data["hidden"])
+        return cls(data["id"], data["title"], data["command"], source=data["source"], cover=data["cover"], hidden=data["hidden"], favorite=data["favorite"])
 
 
 class GameCard:

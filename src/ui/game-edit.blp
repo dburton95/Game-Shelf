@@ -16,6 +16,7 @@ Adw.Window gameEdit {
         maximum-size: 500;
         Picture gameCover {}
       }
+      ScrolledWindow {
       Adw.Clamp{
         orientation: horizontal;
         maximum-size: 300;
@@ -25,10 +26,15 @@ Adw.Window gameEdit {
             title: _("About");
           }
           Adw.PreferencesGroup {
-            title: _("Settings");
+            title: _("Preferences");
             Adw.SwitchRow hideSwitch {
               title: _("Hidden");
             }
+            Adw.SwitchRow favSwitch {
+              title: _("Favorite");
+            }
+          Adw.PreferencesGroup {
+            title: _("Cover Art");
             Adw.ButtonRow resetCover {
               title: _("Download Cover");
             }
@@ -38,6 +44,7 @@ Adw.Window gameEdit {
             Adw.ButtonRow changeCover {
               title: _("Upload Manual Cover");
             }
+          }
             Adw.PreferencesGroup {
               title: _("Remove");
               Adw.ButtonRow delGame {
@@ -46,7 +53,8 @@ Adw.Window gameEdit {
               }
             }
           }
-        } 
+        }
+      } 
       }
     };
   };

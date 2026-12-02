@@ -2,7 +2,7 @@ import json
 import os
 from gameshelf.core.models import Game
 
-sources = ["all", "steam", "lutris", "heroic", "desktop", "manual", "hidden"]
+sources = ["favorites", "all", "steam", "lutris", "heroic", "desktop", "manual", "hidden"]
 
 class LibraryManager:
     def load(self, gamesFile):
