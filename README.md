@@ -15,15 +15,14 @@ maintained.
 ## What it does
 
 Game Shelf scans your system for installed games and shows them all in a
-single sidebar-filterable grid, with cover art pulled automatically from
+single grid, with cover art pulled automatically from
 [SteamGridDB](https://www.steamgriddb.com/). Click a game, it launches.
 
 Sources currently supported:
 
 - **Steam**
 - **Lutris**
-- **Heroic Games Launcher** (GOG, Epic, and Amazon/Nile storefronts, scanned
-  and tracked separately)
+- **Heroic Games Launcher** 
 - **Native Linux apps** (`.desktop` entries, filtered to the Games category)
 - **Manual entries** (added by hand via the Add Game dialog, or edited
   in-place afterward)
