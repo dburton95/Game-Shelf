@@ -6,13 +6,18 @@ sources = ["favorites", "all", "steam", "lutris", "heroic", "desktop", "manual",
 
 class LibraryManager:
     def load(self, gamesFile):
-        with open(gamesFile, "r") as f:
-            gamesList = json.load(f)
-
         games = []
-        for game in gamesList:
-            gameObject = Game.from_dict(game)
-            games.append(gameObject)
+        if not gamesFile.exists():
+            jsonOutput = []
+            with open(gamesFile, "w") as f:
+                json.dump(jsonOutput, f, indent=4)
+        else:
+            with open(gamesFile, "r") as f:
+                gamesList = json.load(f)
+
+            for game in gamesList:
+                gameObject = Game.from_dict(game)
+                games.append(gameObject)
 
         return games
 

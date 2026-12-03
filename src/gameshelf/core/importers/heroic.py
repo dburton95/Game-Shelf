@@ -2,6 +2,7 @@ from pathlib import Path
 import json
 from gameshelf.core.models import Game
 from gameshelf.core.library import LibraryManager
+from gameshelf.core.paths import GAMES_FILE
 
 
 def run():
@@ -14,7 +15,7 @@ def run():
     epicNewGames = []
     amazonNewGames = []
     manager = LibraryManager()
-    existingGames = manager.load("games.json")
+    existingGames = manager.load(GAMES_FILE)
     existingById = manager.list_by_id(existingGames)
     for label, filePath in heroicPaths.items():
         if filePath.exists():

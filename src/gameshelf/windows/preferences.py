@@ -3,8 +3,8 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, Gio
 from pathlib import Path
-from src.gameshelf.core.paths import uiPath
-from src.gameshelf.core.library import sources, LibraryManager
+from gameshelf.core.paths import uiPath, GAMES_FILE
+from gameshelf.core.library import sources, LibraryManager
 
 prefBuilder = Gtk.Builder()
 uiPathPref = Path(uiPath) / "preferences.ui"
@@ -66,7 +66,7 @@ def openPrefWindow(window, existingGames, refreshGamesList):
                 for id, game in list(existingGames.items()):
                     if game.source == source or (source == "heroic" and game.source in ("heroic-gog", "heroic-epic", "heroic-amazon")):
                         del existingGames[id]
-                manager.save("games.json", existingGames.values())
+                manager.save(GAMES_FILE, existingGames.values())
                 refreshGamesList()
         alert.choose(prefWindow, None, onChoice)
 
@@ -84,7 +84,7 @@ def openPrefWindow(window, existingGames, refreshGamesList):
         def onChoice(alert, result):
             response = alert.choose_finish(result)
             if response == "reset":
-                manager.save("games.json", [])
+                manager.save(GAMES_FILE, [])
                 refreshGamesList()
 
         alert.choose(prefWindow, None, onChoice)

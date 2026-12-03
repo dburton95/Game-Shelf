@@ -6,8 +6,9 @@ source you actually use into one native GNOME shelf. Built as an actively mainta
 maintained.
 
 > **Status: early development.** Scanning, launching, adding/editing games,
-> and a preferences window all work day-to-day; packaging is the main piece
-> left (see [Roadmap](#roadmap)). Expect rough edges.
+> a preferences window, and a Meson-based build all work day-to-day; Flatpak
+> packaging is the main piece left (see [Roadmap](#roadmap)). Expect rough
+> edges.
 
 ![Game Shelf main window](data/screenshots/main.png)
 
@@ -30,7 +31,9 @@ Sources currently supported:
 Each source is re-scanned on launch, so newly installed games show up without
 any manual step. Every importer can be individually disabled from
 Preferences, and each source's games can be wiped and re-imported
-independently.
+independently. New games appear in the grid right away with a placeholder
+cover, and a banner shows live progress while real cover art downloads in the
+background.
 
 Beyond the raw source list, the sidebar also has two filtered views:
 
@@ -48,37 +51,46 @@ also have their title and launch command edited in place.
 
 ## Running it
 
-Game Shelf isn't packaged yet (see [Roadmap](#roadmap)) — for now, run it
-straight from a clone.
+Game Shelf isn't Flatpak-packaged yet (see [Roadmap](#roadmap)), but it does
+have a real [Meson](https://mesonbuild.com/) build — for now, build and
+install it from a clone.
 
 **System dependencies** (install via your distro's package manager):
 - Python 3
 - PyGObject, with GTK 4 and Libadwaita 1 bindings
-- `blueprint-compiler` (required — the compiled `.ui` files aren't tracked
-  in git, so you need it to build them before the app will even start; see
-  [UI files](#ui-files) below)
+- [Meson](https://mesonbuild.com/) and `ninja`
+- `blueprint-compiler` (the build compiles `.blp` UI source to `.ui` for you
+  — you just need the tool present on your system)
 
 **Python dependencies:**
 ```sh
 pip install --user requests
 ```
 
-**Run:**
+**Build, install, and run:**
 ```sh
 git clone https://github.com/dburton95/Game-Shelf.git
 cd Game-Shelf
-python main.py
+meson setup builddir --prefix="$HOME/.local"
+meson install -C builddir
+game-shelf
 ```
+
+`~/.local/bin` needs to be on your `PATH` for the `game-shelf` command to be
+found — most modern distros (Fedora included) already add it automatically
+if the directory exists. Re-run `meson install -C builddir` any time you
+pull new changes; `meson setup` only needs to run once (or again if you want
+to change the install prefix).
 
 ### Cover art (optional)
 
 Cover art is fetched from SteamGridDB and needs a free API key from
 [steamgriddb.com](https://www.steamgriddb.com/). Enter it in
 **Preferences → User Interface → SteamGridDB API Key** once the app is
-running, or set it directly via GSettings using the schema in `data/`:
+running, or set it directly via GSettings:
 
 ```sh
-GSETTINGS_SCHEMA_DIR=data gsettings set io.github.dburton95.Game-Shelf steamgriddb-api-key "YOUR_KEY_HERE"
+gsettings set io.github.dburton95.Game-Shelf steamgriddb-api-key "YOUR_KEY_HERE"
 ```
 
 Without a key, games still appear and launch fine — they'll just show a
@@ -87,44 +99,42 @@ placeholder cover (or you can upload one manually per-game).
 ### UI files
 
 The interface is written in [Blueprint](https://jwestman.pages.gitlab.gnome.org/blueprint-compiler/)
-(`.blp` files under `src/ui/`), compiled to GTK's `.ui` XML format. The app
-loads the compiled `.ui`, never the `.blp` directly — and those `.ui` files
-are gitignored (generated output, not source), so on a fresh clone none of
-them exist yet. Compile all four before the first run, and again any time
-you change a `.blp` file:
-
-```sh
-blueprint-compiler compile src/ui/main.blp --output src/ui/main.ui
-blueprint-compiler compile src/ui/game-edit.blp --output src/ui/game-edit.ui
-blueprint-compiler compile src/ui/game-wizard.blp --output src/ui/game-wizard.ui
-blueprint-compiler compile src/ui/preferences.blp --output src/ui/preferences.ui
-```
+(`.blp` files under `src/ui/`), compiled to GTK's `.ui` XML format. This
+compilation happens automatically as part of the Meson build — you don't
+need to run `blueprint-compiler` by hand.
 
 ## Project layout
 
 ```
-main.py                        # app entry point and GTK window wiring
-src/gameshelf/core/
-  models.py                    # Game data model + GameCard widget wrapper
-  library.py                   # load/merge/save for games.json
-  library_builder.py           # orchestrates all importers + cover fetching
-  host.py                      # launches games (handles Flatpak sandboxing)
-  covers.py                    # SteamGridDB cover art fetching/search
-  paths.py                     # shared filesystem paths
-  importers/                   # one module per source (steam, lutris, ...)
-src/gameshelf/windows/
-  game_editor.py                # per-game edit window (hide/favorite/cover/delete)
-  game_wizard.py                 # Add Game dialog
-  preferences.py                 # preferences window
+meson.build                    # top-level build: project(), pkgdatadir, post-install hooks
+data/meson.build                # GSettings schema install
+src/meson.build                  # Python package install, generated config.py, launcher script
+src/ui/meson.build                 # Blueprint compilation
+src/gameshelf/
+  main.py                      # app entry point and GTK window wiring
+  config.py.in                  # template for the generated pkgdatadir config module
+  core/
+    models.py                    # Game data model + GameCard widget wrapper
+    library.py                   # load/merge/save for games.json
+    library_builder.py           # orchestrates all importers + cover fetching
+    host.py                      # launches games (handles Flatpak sandboxing)
+    covers.py                    # SteamGridDB cover art fetching/search
+    paths.py                     # shared filesystem paths (pkgdatadir, XDG user data dir)
+    importers/                   # one module per source (steam, lutris, ...)
+  windows/
+    game_editor.py                # per-game edit window (hide/favorite/cover/delete)
+    game_wizard.py                 # Add Game dialog
+    preferences.py                 # preferences window
 src/ui/                        # Blueprint (.blp) UI source + compiled .ui
 data/                          # GSettings schema, cached cover art
 ```
 
 ## Roadmap
 
-- [ ] Meson build + Flatpak packaging (app ID settled as
-      `io.github.dburton95.Game-Shelf`; manifest/desktop/metainfo files not
-      started yet)
+- [x] Meson build system (Python package install, Blueprint compilation,
+      GSettings schema install, generated launcher script)
+- [ ] Flatpak packaging (app ID settled as `io.github.dburton95.Game-Shelf`;
+      manifest/desktop/metainfo files not started yet)
 
 ## License
 

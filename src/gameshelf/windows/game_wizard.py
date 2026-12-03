@@ -3,11 +3,11 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, Gdk, GLib
 from pathlib import Path
-from src.gameshelf.core.paths import uiPath, placeholderPath, DATA_DIR
-from src.gameshelf.core.models import Game
-from src.gameshelf.core.covers import fetchCoverBytes, searchSgdb, pickCoverFile
+from gameshelf.core.paths import uiPath, placeholderPath, GAMES_FILE, COVER_DIR
+from gameshelf.core.models import Game
+from gameshelf.core.covers import fetchCoverBytes, searchSgdb, pickCoverFile
 import shlex
-from src.gameshelf.core.library import LibraryManager
+from gameshelf.core.library import LibraryManager
 
 builder = Gtk.Builder()
 uiPathWizard = Path(uiPath) / "game-wizard.ui"
@@ -83,13 +83,13 @@ def create_game(
     newId = f"manual:{nextId}"
 
     if pendingCoverBytes is not None:
-        coverFile = DATA_DIR / f"covers/{newId}.png"
+        coverFile = COVER_DIR / f"{newId}.png"
         coverFile.write_bytes(pendingCoverBytes)
         cover = str(coverFile)
     else:
         cover = None
 
-    if title.get_text() is "" or command.get_text() is "":
+    if title.get_text() == "" or command.get_text() == "":
         alert = Adw.AlertDialog.new(
             "Required Items Missing",
             "A title and launch command are required."
@@ -103,7 +103,7 @@ def create_game(
         newGame = Game(newId, title.get_text(), shlex.split(command.get_text()), "manual", cover, False)
 
         existingById[newId] = newGame
-        manager.save("games.json", existingById.values())
+        manager.save(GAMES_FILE, existingById.values())
         refreshGamesList()
         wizardWindow.close()
 

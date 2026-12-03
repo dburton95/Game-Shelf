@@ -174,3 +174,5 @@ helloworld.py
 /data/covers/*
 
 *.code-workspace
+
+/builddir

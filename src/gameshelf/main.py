@@ -4,28 +4,35 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, Gdk, Gio
 from pathlib import Path
-from src.gameshelf.core.library import LibraryManager, sources
-from src.gameshelf.core.host import HostRunner
-from src.gameshelf.core.models import GameCard
-from src.gameshelf.core.library_builder import buildGamesList, refreshSingleCover
-from src.gameshelf.core.paths import uiPath
-from src.gameshelf.windows.game_editor import openEditWindow
+from gameshelf.core.library import LibraryManager, sources
+from gameshelf.core.host import HostRunner
+from gameshelf.core.models import GameCard
+from gameshelf.core.library_builder import buildGamesList, refreshSingleCover
+from gameshelf.core.paths import uiPath, GAMES_FILE
+from gameshelf.windows.game_editor import openEditWindow
 from concurrent.futures import ThreadPoolExecutor
-from src.gameshelf.windows.preferences import openPrefWindow
-from src.gameshelf.windows.game_wizard import openGameWizard
+from gameshelf.windows.preferences import openPrefWindow
+from gameshelf.windows.game_wizard import openGameWizard
 
 
 builder = Gtk.Builder()
 mainUiPath = Path(uiPath) / "main.ui"
 manager = LibraryManager()
 currentSource = "all"
-existingById = manager.list_by_id(manager.load("games.json"))
+existingById = manager.list_by_id(manager.load(GAMES_FILE))
 scanExecutor = ThreadPoolExecutor(max_workers=1)
 settings = Gio.Settings.new("io.github.dburton95.Game-Shelf")
 
 
+def on_cover_progress(current, total):
+    loadBanner.set_revealed(True)
+    loadBanner.set_title(f"Fetching covers... ({current}/{total})")
+
+def on_covers_finished():
+    loadBanner.set_revealed(False)
+
 def refreshGamesList():
-    freshGames = manager.list_by_id(manager.load("games.json"))
+    freshGames = manager.list_by_id(manager.load(GAMES_FILE))
     for id in list(existingById.keys()):
         if id not in freshGames:
             del existingById[id]
@@ -57,9 +64,9 @@ def buildSourceList():
 
 
 def on_activate(app):
-    global gamesList, existingById, window
+    global gamesList, existingById, window, loadBanner
 
-    stylePath = Path(__file__).parent / "src/ui/style.css"
+    stylePath = f"{uiPath}/style.css"
     cssProvider = Gtk.CssProvider()
     cssProvider.load_from_path(str(stylePath))
 
@@ -69,7 +76,7 @@ def on_activate(app):
         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
     )
 
-    existingById = manager.list_by_id(manager.load("games.json"))
+    existingById = manager.list_by_id(manager.load(GAMES_FILE))
     builder.add_from_file(str(mainUiPath))
     window = builder.get_object("main")
     window.set_application(app)
@@ -81,6 +88,8 @@ def on_activate(app):
     settings.connect("changed::max-games-per-row", on_max_games_per_row_changed)
     gamesList.connect("child-activated", on_game_clicked)
     gamesList.set_filter_func(filter_game_card)
+
+    loadBanner = builder.get_object("loadBanner")
 
     searchEntry = builder.get_object("searchEntry")
     searchEntry.connect("search-changed", on_search_changed)
@@ -97,7 +106,7 @@ def on_activate(app):
     rescan_action = Gio.SimpleAction.new("rescan", None)
     rescan_action.connect(
         "activate",
-        lambda action, param: scanExecutor.submit(buildGamesList, list(existingById.values()), refreshGamesList, lambda game: refreshSingleCover(game, gameCards))
+        lambda action, param: scanExecutor.submit(buildGamesList, list(existingById.values()), refreshGamesList, lambda game: refreshSingleCover(game, gameCards), on_cover_progress, on_covers_finished)
     )
     app.add_action(rescan_action)
 
@@ -113,7 +122,7 @@ def on_activate(app):
     addGame.connect("clicked", on_addGame_clicked)
 
     window.present()
-    scanExecutor.submit(buildGamesList, list(existingById.values()), refreshGamesList, lambda game: refreshSingleCover(game, gameCards))
+    scanExecutor.submit(buildGamesList, list(existingById.values()), refreshGamesList, lambda game: refreshSingleCover(game, gameCards), on_cover_progress, on_covers_finished)
 
 
 
@@ -181,6 +190,7 @@ def on_max_games_per_row_changed(settings, key):
     gamesList.set_max_children_per_line(index + 2)
 
 
-app = Adw.Application(application_id="io.github.dburton95.Game-Shelf")
-app.connect("activate", on_activate)
-app.run(sys.argv)
+def main():
+    app = Adw.Application(application_id="io.github.dburton95.Game-Shelf")
+    app.connect("activate", on_activate)
+    app.run(sys.argv)

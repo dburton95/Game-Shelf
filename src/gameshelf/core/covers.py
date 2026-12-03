@@ -5,7 +5,7 @@ gi.require_version("Gtk", "4.0")
 from gameshelf.core.models import Game
 from gameshelf.core.library import LibraryManager
 from pathlib import Path
-from gameshelf.core.paths import DATA_DIR
+from gameshelf.core.paths import COVER_DIR
 from gi.repository import Gio, Gtk, GLib
 from urllib.parse import quote
 
@@ -47,7 +47,7 @@ def downloadCover(game):
     imageBytes = fetchCoverBytes(game.title)
     if imageBytes is None:
         return False
-    coverFile = DATA_DIR / f"covers/{game.id}.png"
+    coverFile = COVER_DIR / f"{game.id}.png"
     coverFile.write_bytes(imageBytes)
     game.cover = str(coverFile)
     return True

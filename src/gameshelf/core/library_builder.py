@@ -4,12 +4,12 @@ from gameshelf.core.library import LibraryManager
 from gameshelf.core.importers import desktop, heroic, steam, lutris
 from gameshelf.core.covers import downloadCover
 from pathlib import Path
-from gameshelf.core.paths import DATA_DIR
+from gameshelf.core.paths import GAMES_FILE, COVER_DIR
 
 manager = LibraryManager()
 
 
-def buildGamesList(existingGames, onLibraryUpdated, onCoverUpdated):
+def buildGamesList(existingGames, onLibraryUpdated, onCoverUpdated, onCoverProgress, onCoversFinished):
     settings = Gio.Settings.new("io.github.dburton95.Game-Shelf")
     existingById = manager.list_by_id(existingGames)
     desktopGames = desktop.run() if settings.get_boolean("desktop-state") else None
@@ -23,10 +23,13 @@ def buildGamesList(existingGames, onLibraryUpdated, onCoverUpdated):
     existingById = manager.merge(existingById, steamGames, "steam")
     existingById = manager.merge(existingById, lutrisGames, "lutris")
 
-    manager.save("games.json", existingById.values())
+    totalGames = len(existingById)
 
-    refreshCovers(onCoverUpdated, existingById)
+    manager.save(GAMES_FILE, existingById.values())
+
     GLib.idle_add(onLibraryUpdated)
+    refreshCovers(onCoverUpdated, existingById, onCoverProgress, totalGames, onCoversFinished)
+    
 
 
 def refreshSingleCover(game, gameCards):
@@ -34,9 +37,10 @@ def refreshSingleCover(game, gameCards):
         gameCards[game.id].updateCover(game.cover)
 
 
-def refreshCovers(onCoverUpdated, existingById):
-    for game in existingById.values():
-        coverPath = Path(DATA_DIR / "covers" / f"{game.id}.png")
+def refreshCovers(onCoverUpdated, existingById, onCoverProgress, totalGames, onCoversFinished):
+    for index, game in enumerate(existingById.values(), start=1):
+        GLib.idle_add(onCoverProgress, index, totalGames)
+        coverPath = COVER_DIR / f"{game.id}.png"
         if coverPath.exists():
             game.cover = str(coverPath)
             GLib.idle_add(onCoverUpdated, game)
@@ -44,4 +48,5 @@ def refreshCovers(onCoverUpdated, existingById):
         if downloadCover(game):
             GLib.idle_add(onCoverUpdated, game)
 
-    manager.save("games.json", existingById.values())
+    manager.save(GAMES_FILE, existingById.values())
+    GLib.idle_add(onCoversFinished)

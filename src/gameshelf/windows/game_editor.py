@@ -4,7 +4,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, GLib
 from pathlib import Path
-from src.gameshelf.core.paths import uiPath, placeholderPath, DATA_DIR
+from gameshelf.core.paths import uiPath, placeholderPath, GAMES_FILE, COVER_DIR
 from gameshelf.core.library import LibraryManager
 import shutil
 from gameshelf.core.library_builder import refreshSingleCover
@@ -79,12 +79,12 @@ def openEditWindow(
 
     def on_title_changed(newTitle, game, existingGames):
         game.title = newTitle
-        manager.save("games.json", existingGames.values())
+        manager.save(GAMES_FILE, existingGames.values())
         refreshGamesList()
 
     def on_command_changed(newCommand, game, existingGames):
         game.command = newCommand
-        manager.save("games.json", existingGames.values())
+        manager.save(GAMES_FILE, existingGames.values())
         refreshGamesList()
 
     def on_del_game(game, existingGames):
@@ -102,7 +102,7 @@ def openEditWindow(
             response = alert.choose_finish(result)
             if response == "delete":
                 del existingGames[game.id]
-                manager.save("games.json", existingGames.values())
+                manager.save(GAMES_FILE, existingGames.values())
                 refreshGamesList()
                 editWindow.close()
         alert.choose(editWindow, None, onChoice)
@@ -110,13 +110,13 @@ def openEditWindow(
 
 def changeCover(game, window, gameCoverWidget, gameCards, existingGames):
     def onFileChosen(path):
-        destination = DATA_DIR / "covers" / f"{game.id}.png"
+        destination = COVER_DIR / f"{game.id}.png"
         shutil.copy(path, destination)
         game.cover = str(destination)
         gameCoverWidget.set_filename(game.cover)
         refreshSingleCover(game, gameCards)
 
-        manager.save("games.json", existingGames.values())
+        manager.save(GAMES_FILE, existingGames.values())
 
     pickCoverFile(window, onFileChosen)
 
@@ -138,7 +138,7 @@ def resetCover(game, gameCards, gameCoverWidget, existingGames,editWindow):
         gameCoverWidget.set_filename(str(game.cover))
     refreshSingleCover(game, gameCards)
 
-    manager.save("games.json", existingGames.values())
+    manager.save(GAMES_FILE, existingGames.values())
 
     
 def onHideToggled(switch, state, game, existingGames, refreshGamesList, favSwitch, favManagerId):
@@ -150,7 +150,7 @@ def onHideToggled(switch, state, game, existingGames, refreshGamesList, favSwitc
     else:
         game.hidden = False
 
-    manager.save("games.json", existingGames.values())
+    manager.save(GAMES_FILE, existingGames.values())
     GLib.idle_add(refreshGamesList)
 
 def onFavToggled(
@@ -170,6 +170,6 @@ def onFavToggled(
     else:
         game.favorite = False
 
-    manager.save("games.json", existingGames.values())
+    manager.save(GAMES_FILE, existingGames.values())
     GLib.idle_add(refreshGamesList)
 

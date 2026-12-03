@@ -54,6 +54,10 @@ Adw.ApplicationWindow main {
                     }
                     }
                 }
+                [top]
+                Adw.Banner loadBanner {
+                    revealed: false;
+                }
                 content: ScrolledWindow {                
                     FlowBox gamesList {
                         homogeneous: true;
