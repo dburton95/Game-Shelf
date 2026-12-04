@@ -176,3 +176,9 @@ helloworld.py
 *.code-workspace
 
 /builddir
+
+# Flatpak build artifacts
+/build-dir
+/.flatpak-builder
+/repo
+*.flatpak

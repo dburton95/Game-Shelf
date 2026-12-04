@@ -13,6 +13,7 @@ from gameshelf.windows.game_editor import openEditWindow
 from concurrent.futures import ThreadPoolExecutor
 from gameshelf.windows.preferences import openPrefWindow
 from gameshelf.windows.game_wizard import openGameWizard
+import logging
 
 
 builder = Gtk.Builder()
@@ -23,6 +24,19 @@ existingById = manager.list_by_id(manager.load(GAMES_FILE))
 scanExecutor = ThreadPoolExecutor(max_workers=1)
 settings = Gio.Settings.new("io.github.dburton95.Game-Shelf")
 
+def on_invalid_api_key():
+    loadBanner.set_button_label("Preferences")
+    loadBanner.set_button_style("suggested")
+    loadBanner.set_action_name("app.preferences")
+    loadBanner.set_title("Steam Grid DB rejected API key. Covers will not be downloaded.")
+    loadBanner.set_revealed(True)
+
+def on_missing_api_key():
+    loadBanner.set_button_label("Preferences")
+    loadBanner.set_button_style("suggested")
+    loadBanner.set_action_name("app.preferences")
+    loadBanner.set_title("Missing Steam Grid DB API key. Covers will not be downloaded.")
+    loadBanner.set_revealed(True)
 
 def on_cover_progress(current, total):
     loadBanner.set_revealed(True)
@@ -104,16 +118,13 @@ def on_activate(app):
     sidebar.set_selected(1)
 
     rescan_action = Gio.SimpleAction.new("rescan", None)
-    rescan_action.connect(
-        "activate",
-        lambda action, param: scanExecutor.submit(buildGamesList, list(existingById.values()), refreshGamesList, lambda game: refreshSingleCover(game, gameCards), on_cover_progress, on_covers_finished)
-    )
+    rescan_action.connect("activate", lambda action, param: triggerGameScan())
     app.add_action(rescan_action)
 
     prefs_action = Gio.SimpleAction.new("preferences", None)
     prefs_action.connect(
         "activate",
-        lambda action, param: openPrefWindow(window, existingById, refreshGamesList)
+        lambda action, param: openPrefWindow(window, existingById, refreshGamesList, triggerGameScan)
     )
     app.add_action(prefs_action)
 
@@ -122,11 +133,13 @@ def on_activate(app):
     addGame.connect("clicked", on_addGame_clicked)
 
     window.present()
-    scanExecutor.submit(buildGamesList, list(existingById.values()), refreshGamesList, lambda game: refreshSingleCover(game, gameCards), on_cover_progress, on_covers_finished)
-
+    triggerGameScan()
 
 
 currentSearchText = ""
+
+def triggerGameScan():
+    scanExecutor.submit(buildGamesList, list(existingById.values()), refreshGamesList, lambda game: refreshSingleCover(game, gameCards), on_cover_progress, on_covers_finished, on_missing_api_key, on_invalid_api_key)
 
 def on_search_changed(entry):
     global currentSearchText
@@ -142,7 +155,7 @@ def filter_game_card(child):
 def on_game_clicked(flowbox, row):
     entry = row.get_child().entryRef
     HostRunner().run(entry.game.command)
-    app.quit()
+    window.get_application().quit()
 
 
 def getFilteredGames(source, list):
@@ -191,6 +204,7 @@ def on_max_games_per_row_changed(settings, key):
 
 
 def main():
+    logging.basicConfig(level=logging.INFO)
     app = Adw.Application(application_id="io.github.dburton95.Game-Shelf")
     app.connect("activate", on_activate)
     app.run(sys.argv)

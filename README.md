@@ -6,9 +6,9 @@ source you actually use into one native GNOME shelf. Built as an actively mainta
 maintained.
 
 > **Status: early development.** Scanning, launching, adding/editing games,
-> a preferences window, and a Meson-based build all work day-to-day; Flatpak
-> packaging is the main piece left (see [Roadmap](#roadmap)). Expect rough
-> edges.
+> a preferences window, a Meson-based build, and Flatpak packaging all work
+> day-to-day; Flathub submission is the main piece left (see
+> [Roadmap](#roadmap)). Expect rough edges.
 
 ![Game Shelf main window](data/screenshots/main.png)
 
@@ -50,9 +50,42 @@ also have their title and launch command edited in place.
 
 ## Running it
 
-Game Shelf isn't Flatpak-packaged yet (see [Roadmap](#roadmap)), but it does
-have a real [Meson](https://mesonbuild.com/) build — for now, build and
-install it from a clone.
+Game Shelf isn't on Flathub yet (see [Roadmap](#roadmap)), but there are two
+ways to get it running today.
+
+### Option A: Flatpak (recommended)
+
+Grab the latest `.flatpak` file from the
+[Releases page](https://github.com/dburton95/Game-Shelf/releases) and
+install it:
+
+```sh
+flatpak install --user game-shelf.flatpak
+```
+
+You'll also need the GNOME 51 runtime if you don't already have it:
+
+```sh
+flatpak install flathub org.gnome.Platform//51
+```
+
+To build the Flatpak yourself from a clone instead of using a release
+artifact:
+
+```sh
+git clone https://github.com/dburton95/Game-Shelf.git
+cd Game-Shelf
+flatpak install flathub org.gnome.Sdk//51 org.gnome.Platform//51
+flatpak-builder --user --install --force-clean build-dir io.github.dburton95.Game-Shelf.json
+```
+
+This builds every dependency (including `requests`) inside the sandbox from
+pinned sources — no system-wide `pip install` needed for this path.
+
+### Option B: Meson, from a clone
+
+For development, or if you'd rather not use Flatpak at all, Game Shelf also
+has a plain [Meson](https://mesonbuild.com/) build.
 
 **System dependencies** (install via your distro's package manager):
 - Python 3
@@ -105,8 +138,9 @@ need to run `blueprint-compiler` by hand.
 ## Project layout
 
 ```
+io.github.dburton95.Game-Shelf.json   # Flatpak manifest
 meson.build                    # top-level build: project(), pkgdatadir, post-install hooks
-data/meson.build                # GSettings schema install
+data/meson.build                # GSettings schema, icon, desktop, metainfo install
 src/meson.build                  # Python package install, generated config.py, launcher script
 src/ui/meson.build                 # Blueprint compilation
 src/gameshelf/
@@ -125,15 +159,17 @@ src/gameshelf/
     game_wizard.py                 # Add Game dialog
     preferences.py                 # preferences window
 src/ui/                        # Blueprint (.blp) UI source + compiled .ui
-data/                          # GSettings schema, cached cover art
+data/                          # GSettings schema, icon, .desktop file, metainfo, cached cover art
 ```
 
 ## Roadmap
 
 - [x] Meson build system (Python package install, Blueprint compilation,
       GSettings schema install, generated launcher script)
-- [ ] Flatpak packaging (app ID settled as `io.github.dburton95.Game-Shelf`;
-      manifest/desktop/metainfo files not started yet)
+- [x] Flatpak packaging (app ID: `io.github.dburton95.Game-Shelf`; manifest,
+      app icon, `.desktop` file, and AppStream metainfo all in place and
+      build-tested with `flatpak-builder`)
+- [ ] Flathub submission
 
 ## License
 

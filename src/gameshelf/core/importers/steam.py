@@ -8,7 +8,7 @@ from gameshelf.core.library import LibraryManager
 def run():
     vdfFiles = {
         "native": Path.home() / ".local/share/Steam/steamapps/libraryfolders.vdf",
-        "flatpak": Path.home() / ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/libraryfolders.vdf"
+        "flatpak": Path.home() / ".var/app/com.valvesoftware.Steam/data/Steam/steamapps/libraryfolders.vdf"
     }
 
     def parse_file(text):

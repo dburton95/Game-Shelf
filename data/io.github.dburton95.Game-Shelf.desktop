@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Game Shelf
+Comment=Front-End for Gaming on Linux
+Exec=game-shelf
+Icon=io.github.dburton95.Game-Shelf
+Categories=Game;GTK;GNOME;
+StartupNotify=true

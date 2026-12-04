@@ -11,7 +11,7 @@ uiPathPref = Path(uiPath) / "preferences.ui"
 manager = LibraryManager()
 
 
-def openPrefWindow(window, existingGames, refreshGamesList):
+def openPrefWindow(window, existingGames, refreshGamesList, triggerGameScan):
     prefBuilder.add_from_file(str(uiPathPref))
     prefWindow = prefBuilder.get_object("preferences")
     mainWindow = prefBuilder.get_object("main")
@@ -45,6 +45,7 @@ def openPrefWindow(window, existingGames, refreshGamesList):
     apiKey = prefBuilder.get_object("apiKey")
     apiKey.set_text(settings.get_string("steamgriddb-api-key"))
     apiKey.connect("apply", lambda row: settings.set_string("steamgriddb-api-key", row.get_text()))
+    apiKey.connect("apply", lambda row: triggerGameScan())
 
     prefWindow.set_transient_for(window)
     prefWindow.present()

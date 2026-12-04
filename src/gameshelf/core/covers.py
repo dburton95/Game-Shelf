@@ -11,6 +11,8 @@ from urllib.parse import quote
 
 settings = Gio.Settings.new("io.github.dburton95.Game-Shelf")
 
+class InvalidApiKeyError(Exception):
+    pass
 
 def fetchCoverBytes(title):
     apiKey = settings.get_string("steamgriddb-api-key")
@@ -23,8 +25,10 @@ def fetchCoverBytes(title):
              headers=headers,
              timeout=5,
             )
+        if searchResponse.status_code == 401:
+            raise InvalidApiKeyError()
         results = searchResponse.json()
-        if not results["data"]:
+        if not results.get("data"):
             return None
         steamGridGameId = results["data"][0]["id"]
 
@@ -34,8 +38,10 @@ def fetchCoverBytes(title):
             params={"dimensions": "600x900"},
             timeout=5,
         )
+        if gridsResponse.status_code == 401:
+            raise InvalidApiKeyError()
         grids = gridsResponse.json()
-        if not grids["data"]:
+        if not grids.get("data"):
             return None
         gridResponse = requests.get(grids["data"][0]["url"], timeout=5,)
         return gridResponse.content

@@ -23,8 +23,8 @@ def run():
     gamesList = []
 
     for entry in desktopFiles:
-        keyfile.load_from_file(str(entry), GLib.KeyFileFlags.NONE)
         try:
+            keyfile.load_from_file(str(entry), GLib.KeyFileFlags.NONE)
             categories = keyfile.get_string("Desktop Entry", "Categories")
         except GLib.GError:
             continue
