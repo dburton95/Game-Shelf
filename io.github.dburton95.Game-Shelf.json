@@ -58,7 +58,7 @@
             "name": "game-shelf",
             "buildsystem": "meson",
             "sources": [
-                { "type": "dir", "path": "." }
+                { "type": "git", "url": "https://github.com/dburton95/Game-Shelf", "tag": "v0.1.0" }
             ]
         }
     ]
